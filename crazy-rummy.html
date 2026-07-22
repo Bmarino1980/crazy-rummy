@@ -249,8 +249,8 @@
     }
 
     .stats-modal {
-      width: min(720px, 100%);
-      max-height: min(80vh, 640px);
+      width: min(960px, 100%);
+      max-height: min(85vh, 720px);
       background: #fff;
       border-radius: 14px;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
@@ -339,6 +339,53 @@
       font-weight: 700;
     }
 
+    .stats-table td.hands-won {
+      background: #e3f2fd;
+      font-weight: 700;
+    }
+
+    .stats-table td.hand13-won {
+      background: #fff3e0;
+      font-weight: 700;
+    }
+
+    .stats-table td.high-score {
+      background: #ffe8e4;
+      font-weight: 700;
+    }
+
+    .stats-table td.low-score {
+      background: #e8f8d8;
+      font-weight: 700;
+    }
+
+    .record-trophy {
+      display: inline-block;
+      margin-left: 0.3rem;
+      font-size: 1rem;
+      line-height: 1;
+      vertical-align: middle;
+    }
+
+    .record-trophy.high {
+      filter: drop-shadow(0 0 1px #c62828);
+    }
+
+    .record-trophy.low {
+      filter: drop-shadow(0 0 1px #2e7d32);
+    }
+
+    .stats-section-title {
+      margin: 1.1rem 0 0.55rem;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--teal-deep);
+    }
+
+    .stats-section-title:first-of-type {
+      margin-top: 0.25rem;
+    }
+
     .stats-empty {
       margin: 1rem 0;
       text-align: center;
@@ -415,6 +462,24 @@
     .clear-modal-actions .btn-cancel {
       background: #f3f3f3;
       color: #444;
+    }
+
+    .congrats-modal .clear-modal-header h2 {
+      color: var(--teal-deep);
+      font-size: 1.35rem;
+      text-align: center;
+    }
+
+    .congrats-modal .winner-line {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: center;
+      margin: 0 0 0.65rem;
+    }
+
+    .congrats-modal .clear-modal-body {
+      text-align: center;
     }
 
     .mode-banner {
@@ -781,6 +846,7 @@
   </div>
   <div class="modal-backdrop" id="stats-modal" aria-hidden="true"></div>
   <div class="modal-backdrop" id="clear-modal" aria-hidden="true"></div>
+  <div class="modal-backdrop" id="congrats-modal" aria-hidden="true"></div>
 
   <script>
     const ROUNDS = [
@@ -809,7 +875,9 @@
       dealerMode: false,
       dealerPickOrder: [],
       statsOpen: false,
-      clearOpen: false
+      clearOpen: false,
+      congratsOpen: false,
+      congratsFingerprint: null
     };
 
     function emptyScores(count) {
@@ -993,10 +1061,20 @@
     }
 
     function placeLabel(place) {
-      if (place === 1) return "Wins";
+      if (place === 1) return "1st";
       if (place === 2) return "2nd";
       if (place === 3) return "3rd";
       return `${place}th`;
+    }
+
+    function getHandsWon(player) {
+      if (!player) return 0;
+      if (player.handsWon != null) return player.handsWon;
+      return player.roundsWon || 0;
+    }
+
+    function getHand13Won(player) {
+      return player?.hand13Won || 0;
     }
 
     function canRecordGame(state) {
@@ -1005,6 +1083,34 @@
         if (playerHasName(state, p) && playerHasData(state, p)) namedWithScores += 1;
       }
       return namedWithScores >= 2;
+    }
+
+    function isGameComplete(state) {
+      const named = [];
+      for (let p = 0; p < playerCount(state); p++) {
+        if (playerHasName(state, p)) named.push(p);
+      }
+      if (named.length < 2) return false;
+      for (let r = 0; r < ROUNDS.length; r++) {
+        for (const p of named) {
+          const raw = state.scores[r][p];
+          if (raw === "" || raw == null || !Number.isFinite(Number(raw))) return false;
+        }
+      }
+      return true;
+    }
+
+    function getWinnerNames(state) {
+      return getStandings(state)
+        .filter((entry) => entry.place === 1)
+        .map((entry) => entry.name);
+    }
+
+    function formatWinnerList(names) {
+      if (!names.length) return "Winner";
+      if (names.length === 1) return names[0];
+      if (names.length === 2) return `${names[0]} & ${names[1]}`;
+      return `${names.slice(0, -1).join(", ")}, & ${names[names.length - 1]}`;
     }
 
     function gameFingerprint(state) {
@@ -1040,12 +1146,45 @@
       const standings = getStandings(state);
       standings.forEach((entry) => {
         if (!stats.players[entry.name]) {
-          stats.players[entry.name] = { places: {} };
+          stats.players[entry.name] = { places: {}, handsWon: 0, hand13Won: 0 };
         }
+        const player = stats.players[entry.name];
+        if (player.handsWon == null) player.handsWon = getHandsWon(player);
+        if (player.hand13Won == null) player.hand13Won = 0;
         const key = String(entry.place);
-        stats.players[entry.name].places[key] =
-          (stats.players[entry.name].places[key] || 0) + 1;
+        player.places[key] = (player.places[key] || 0) + 1;
+
+        if (player.highScore == null || entry.total > player.highScore) {
+          player.highScore = entry.total;
+        }
+        if (player.lowScore == null || entry.total < player.lowScore) {
+          player.lowScore = entry.total;
+        }
       });
+
+      for (let p = 0; p < playerCount(state); p++) {
+        if (!playerHasName(state, p)) continue;
+        const name = state.names[p].trim();
+        if (!stats.players[name]) {
+          stats.players[name] = { places: {}, handsWon: 0, hand13Won: 0 };
+        }
+        const player = stats.players[name];
+        if (player.handsWon == null) player.handsWon = getHandsWon(player);
+        if (player.hand13Won == null) player.hand13Won = 0;
+
+        let handsWon = 0;
+        let hand13Won = 0;
+        for (let r = 0; r < ROUNDS.length; r++) {
+          const raw = state.scores[r][p];
+          if (raw === "" || raw == null) continue;
+          const value = Number(raw);
+          if (!Number.isFinite(value) || value !== 0) continue;
+          handsWon += 1;
+          if (ROUNDS[r].hand === 13) hand13Won += 1;
+        }
+        player.handsWon += handsWon;
+        player.hand13Won += hand13Won;
+      }
       stats.lastFingerprint = gameFingerprint(state);
       saveStats(stats);
       return true;
@@ -1065,8 +1204,128 @@
     function clearScoresOnly() {
       state.scores = emptyScores(playerCount(state));
       saveState(state);
+      ui.congratsFingerprint = null;
       closeClearModal();
+      closeCongratsModal();
       render(state);
+    }
+
+    function closeCongratsModal() {
+      ui.congratsOpen = false;
+      const modal = document.getElementById("congrats-modal");
+      if (!modal) return;
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+      modal.replaceChildren();
+    }
+
+    function renderCongratsModal() {
+      const modal = document.getElementById("congrats-modal");
+      if (!modal) return;
+
+      if (!ui.congratsOpen) {
+        closeCongratsModal();
+        return;
+      }
+
+      const winners = formatWinnerList(getWinnerNames(state));
+
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+      modal.replaceChildren();
+
+      const dialog = document.createElement("div");
+      dialog.className = "clear-modal congrats-modal";
+      dialog.setAttribute("role", "dialog");
+      dialog.setAttribute("aria-modal", "true");
+      dialog.setAttribute("aria-label", "Game complete");
+
+      const header = document.createElement("div");
+      header.className = "clear-modal-header";
+      header.innerHTML = "<h2>Congratulations!</h2>";
+
+      const body = document.createElement("div");
+      body.className = "clear-modal-body";
+
+      const winnerLine = document.createElement("p");
+      winnerLine.className = "winner-line";
+      winnerLine.textContent = `${winners}, You Won!`;
+
+      const question = document.createElement("p");
+      question.style.margin = "0";
+      question.textContent =
+        "Do you want to clear the scorecard and record the stats of this game?";
+
+      body.append(winnerLine, question);
+
+      const actions = document.createElement("div");
+      actions.className = "clear-modal-actions";
+
+      const yesBtn = document.createElement("button");
+      yesBtn.type = "button";
+      yesBtn.className = "btn-record";
+      yesBtn.dataset.congratsAction = "yes";
+      yesBtn.textContent = "Yes — Record & Clear";
+
+      const noBtn = document.createElement("button");
+      noBtn.type = "button";
+      noBtn.className = "btn-cancel";
+      noBtn.dataset.congratsAction = "no";
+      noBtn.textContent = "No";
+
+      actions.append(yesBtn, noBtn);
+      dialog.append(header, body, actions);
+      modal.appendChild(dialog);
+    }
+
+    function maybePromptGameComplete(state) {
+      if (ui.congratsOpen || ui.clearOpen || ui.statsOpen) return;
+
+      const active = document.activeElement;
+      if (
+        active instanceof HTMLInputElement &&
+        (active.classList.contains("score-input") || active.classList.contains("name-input"))
+      ) {
+        return;
+      }
+
+      if (!isGameComplete(state)) {
+        ui.congratsFingerprint = null;
+        return;
+      }
+
+      const fingerprint = gameFingerprint(state);
+      if (ui.congratsFingerprint === fingerprint) return;
+
+      const stats = loadStats();
+      if (stats.lastFingerprint === fingerprint) return;
+
+      ui.congratsFingerprint = fingerprint;
+      ui.menuOpen = false;
+      closeMenuPortal();
+      ui.congratsOpen = true;
+      renderCongratsModal();
+    }
+
+    function blurScoreInputIfTappingAway(event) {
+      const active = document.activeElement;
+      if (!(active instanceof HTMLInputElement)) return;
+      if (!active.classList.contains("score-input")) return;
+      if (!(event.target instanceof Element)) return;
+
+      // Still interacting with the same score field
+      if (event.target === active || active.contains(event.target)) return;
+
+      // Moving to another input — let focus change naturally
+      if (
+        event.target.classList.contains("score-input") ||
+        event.target.classList.contains("name-input")
+      ) {
+        return;
+      }
+
+      active.blur();
+      window.setTimeout(() => maybePromptGameComplete(state), 0);
     }
 
     function closeClearModal() {
@@ -1198,6 +1457,11 @@
         empty.textContent = "No finished games yet.";
         body.appendChild(empty);
       } else {
+        const placesTitle = document.createElement("h3");
+        placesTitle.className = "stats-section-title";
+        placesTitle.textContent = "Finishes";
+        body.appendChild(placesTitle);
+
         const table = document.createElement("table");
         table.className = "stats-table";
 
@@ -1207,6 +1471,7 @@
         playerHead.className = "player-name";
         playerHead.textContent = "Player";
         headRow.appendChild(playerHead);
+
         places.forEach((place) => {
           const th = document.createElement("th");
           th.textContent = placeLabel(place);
@@ -1222,6 +1487,7 @@
           nameCell.className = "player-name";
           nameCell.textContent = name;
           row.appendChild(nameCell);
+
           places.forEach((place) => {
             const td = document.createElement("td");
             if (place === 1) td.className = "wins";
@@ -1233,6 +1499,104 @@
         });
         table.appendChild(tbody);
         body.appendChild(table);
+
+        const scoresTitle = document.createElement("h3");
+        scoresTitle.className = "stats-section-title";
+        scoresTitle.textContent = "Hands & Scores";
+        body.appendChild(scoresTitle);
+
+        let recordHigh = null;
+        let recordLow = null;
+        names.forEach((name) => {
+          const player = stats.players[name];
+          if (player.highScore != null && Number.isFinite(player.highScore)) {
+            if (recordHigh == null || player.highScore > recordHigh) {
+              recordHigh = player.highScore;
+            }
+          }
+          if (player.lowScore != null && Number.isFinite(player.lowScore)) {
+            if (recordLow == null || player.lowScore < recordLow) {
+              recordLow = player.lowScore;
+            }
+          }
+        });
+
+        const scoreTable = document.createElement("table");
+        scoreTable.className = "stats-table";
+
+        const scoreHead = document.createElement("thead");
+        const scoreHeadRow = document.createElement("tr");
+        ["Player", "Hands Won", "13 Hands Won", "Lowest Score", "Highest Score"].forEach(
+          (label, index) => {
+            const th = document.createElement("th");
+            if (index === 0) th.className = "player-name";
+            th.textContent = label;
+            scoreHeadRow.appendChild(th);
+          }
+        );
+        scoreHead.appendChild(scoreHeadRow);
+        scoreTable.appendChild(scoreHead);
+
+        const scoreBody = document.createElement("tbody");
+        names.forEach((name) => {
+          const player = stats.players[name];
+          const row = document.createElement("tr");
+
+          const nameCell = document.createElement("td");
+          nameCell.className = "player-name";
+          nameCell.textContent = name;
+          row.appendChild(nameCell);
+
+          const handsCell = document.createElement("td");
+          handsCell.className = "hands-won";
+          const handsWon = getHandsWon(player);
+          handsCell.textContent = handsWon ? String(handsWon) : "—";
+          row.appendChild(handsCell);
+
+          const hand13Cell = document.createElement("td");
+          hand13Cell.className = "hand13-won";
+          const hand13Won = getHand13Won(player);
+          hand13Cell.textContent = hand13Won ? String(hand13Won) : "—";
+          row.appendChild(hand13Cell);
+
+          const lowCell = document.createElement("td");
+          lowCell.className = "low-score";
+          if (player.lowScore != null && Number.isFinite(player.lowScore)) {
+            lowCell.appendChild(document.createTextNode(String(player.lowScore)));
+            if (player.lowScore === recordLow) {
+              const trophy = document.createElement("span");
+              trophy.className = "record-trophy low";
+              trophy.title = "Record low score";
+              trophy.setAttribute("aria-label", "Record low score");
+              trophy.textContent = "🏆";
+              lowCell.appendChild(trophy);
+            }
+          } else {
+            lowCell.textContent = "—";
+          }
+          row.appendChild(lowCell);
+
+          const highCell = document.createElement("td");
+          highCell.className = "high-score";
+          if (player.highScore != null && Number.isFinite(player.highScore)) {
+            highCell.appendChild(document.createTextNode(String(player.highScore)));
+            if (player.highScore === recordHigh) {
+              const trophy = document.createElement("span");
+              trophy.className = "record-trophy high";
+              trophy.title = "Record high score";
+              trophy.setAttribute("aria-label", "Record high score");
+              trophy.textContent = "🏆";
+              highCell.appendChild(trophy);
+            }
+          } else {
+            highCell.textContent = "—";
+          }
+          row.appendChild(highCell);
+
+          scoreBody.appendChild(row);
+        });
+        scoreTable.appendChild(scoreBody);
+        body.appendChild(scoreTable);
       }
 
       const footer = document.createElement("div");
@@ -1559,12 +1923,12 @@
       dropdown.setAttribute("role", "menu");
 
       const items = [
-        { action: "print", label: "Print" },
-        { action: "stats", label: "Stats" },
+        { action: "dealer-order", label: "Set dealer order", active: ui.dealerMode },
         { action: "clear", label: "Clear Scores" },
         { action: "add", label: "Add Player", disabled: count >= MAX_PLAYERS },
         { action: "remove-mode", label: "Remove player", active: ui.removeMode },
-        { action: "dealer-order", label: "Set dealer order", active: ui.dealerMode }
+        { action: "stats", label: "Stats" },
+        { action: "print", label: "Print" }
       ];
 
       items.forEach((item) => {
@@ -1767,24 +2131,52 @@
       }
     });
 
+    document.getElementById("sheet").addEventListener("keydown", (event) => {
+      if (event.key !== "Enter") return;
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement)) return;
+      if (
+        !target.classList.contains("score-input") &&
+        !target.classList.contains("name-input")
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      target.blur();
+      window.setTimeout(() => maybePromptGameComplete(state), 0);
+    });
+
     document.getElementById("sheet").addEventListener("focusout", (event) => {
       const target = event.target;
       if (!(target instanceof HTMLInputElement)) return;
-      if (!target.classList.contains("name-input")) return;
 
-      const index = Number(target.dataset.player);
-      state.names[index] = target.value;
-      saveState(state);
+      if (target.classList.contains("name-input")) {
+        const index = Number(target.dataset.player);
+        state.names[index] = target.value;
+        saveState(state);
 
-      window.setTimeout(() => {
-        const active = document.activeElement;
-        const preserveIndex =
-          active instanceof HTMLInputElement && active.classList.contains("name-input")
-            ? Number(active.dataset.player)
-            : null;
-        stripEmptyPlayers(state, { preserveIndex });
-      }, 0);
+        window.setTimeout(() => {
+          const active = document.activeElement;
+          const preserveIndex =
+            active instanceof HTMLInputElement && active.classList.contains("name-input")
+              ? Number(active.dataset.player)
+              : null;
+          stripEmptyPlayers(state, { preserveIndex });
+          maybePromptGameComplete(state);
+        }, 0);
+        return;
+      }
+
+      if (target.classList.contains("score-input")) {
+        window.setTimeout(() => {
+          maybePromptGameComplete(state);
+        }, 0);
+      }
     });
+
+    // iPad/Safari often keeps focus when tapping non-inputs; force blur so congrats can show
+    document.addEventListener("pointerdown", blurScoreInputIfTappingAway, true);
 
     document.getElementById("sheet").addEventListener("click", (event) => {
       const target = event.target;
@@ -1852,6 +2244,20 @@
         }
       }
 
+      const congratsActionBtn = target.closest("[data-congrats-action]");
+      if (congratsActionBtn) {
+        const congratsAction = congratsActionBtn.getAttribute("data-congrats-action");
+        if (congratsAction === "no") {
+          closeCongratsModal();
+          return;
+        }
+        if (congratsAction === "yes") {
+          recordGameToStats(state);
+          clearScoresOnly();
+          return;
+        }
+      }
+
       if (ui.statsOpen && target.id === "stats-modal") {
         closeStatsModal();
         return;
@@ -1859,6 +2265,11 @@
 
       if (ui.clearOpen && target.id === "clear-modal") {
         closeClearModal();
+        return;
+      }
+
+      if (ui.congratsOpen && target.id === "congrats-modal") {
+        closeCongratsModal();
         return;
       }
 
