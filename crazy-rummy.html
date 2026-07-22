@@ -183,8 +183,24 @@
 
     .menu-toggle {
       min-width: 44px;
-      background: #fff;
-      color: var(--teal-deep);
+      min-height: 44px;
+      padding: 0.25rem;
+      background: transparent;
+      color: #fff;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      font-size: 1.6rem;
+      line-height: 1;
+      box-shadow: none;
+    }
+
+    .menu-toggle:active {
+      background: rgba(255, 255, 255, 0.18);
+      transform: scale(0.96);
+    }
+
+    .menu-toggle[aria-expanded="true"] {
+      background: rgba(255, 255, 255, 0.16);
     }
 
     .menu-dropdown {
@@ -212,6 +228,9 @@
 
     .menu-dropdown button {
       width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
       justify-content: flex-start;
       text-align: left;
       background: transparent;
@@ -220,6 +239,18 @@
       min-height: 44px;
       padding: 0.55rem 0.75rem;
       font-size: 16px;
+    }
+
+    .menu-dropdown .menu-icon {
+      flex: 0 0 1.5rem;
+      width: 1.5rem;
+      text-align: center;
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+
+    .menu-dropdown .menu-label {
+      flex: 1;
     }
 
     .menu-dropdown button:active,
@@ -1916,26 +1947,38 @@
       menuToggle.id = "menu-btn";
       menuToggle.setAttribute("aria-haspopup", "true");
       menuToggle.setAttribute("aria-expanded", ui.menuOpen ? "true" : "false");
-      menuToggle.textContent = "Menu";
+      menuToggle.setAttribute("aria-label", "Menu");
+      menuToggle.title = "Menu";
+      menuToggle.textContent = "☰";
 
       const dropdown = document.createElement("div");
       dropdown.className = "menu-dropdown";
       dropdown.setAttribute("role", "menu");
 
       const items = [
-        { action: "dealer-order", label: "Set dealer order", active: ui.dealerMode },
-        { action: "clear", label: "Clear Scores" },
-        { action: "add", label: "Add Player", disabled: count >= MAX_PLAYERS },
-        { action: "remove-mode", label: "Remove player", active: ui.removeMode },
-        { action: "stats", label: "Stats" },
-        { action: "print", label: "Print" }
+        { action: "dealer-order", label: "Set dealer order", icon: "🃏", active: ui.dealerMode },
+        { action: "clear", label: "Clear Scores", icon: "🧹" },
+        { action: "add", label: "Add Player", icon: "➕", disabled: count >= MAX_PLAYERS },
+        { action: "remove-mode", label: "Remove player", icon: "➖", active: ui.removeMode },
+        { action: "stats", label: "Stats", icon: "📊" },
+        { action: "print", label: "Print", icon: "🖨️" }
       ];
 
       items.forEach((item) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.dataset.action = item.action;
-        btn.textContent = item.label;
+
+        const icon = document.createElement("span");
+        icon.className = "menu-icon";
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = item.icon;
+
+        const label = document.createElement("span");
+        label.className = "menu-label";
+        label.textContent = item.label;
+
+        btn.append(icon, label);
         if (item.active) btn.classList.add("active");
         if (item.disabled) btn.disabled = true;
         dropdown.appendChild(btn);
