@@ -232,6 +232,191 @@
       content: " ✓";
     }
 
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(20, 30, 30, 0.45);
+      align-items: center;
+      justify-content: center;
+      padding: max(16px, var(--safe-t)) max(16px, var(--safe-r)) max(16px, var(--safe-b)) max(16px, var(--safe-l));
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .stats-modal {
+      width: min(720px, 100%);
+      max-height: min(80vh, 640px);
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .stats-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      background: var(--teal-deep);
+      color: #fff;
+    }
+
+    .stats-modal-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .stats-modal-header .modal-close {
+      background: #fff;
+      color: var(--teal-deep);
+      min-height: 40px;
+      min-width: 40px;
+      padding: 0.3rem 0.7rem;
+    }
+
+    .stats-modal-body {
+      padding: 0.85rem 1rem 0.5rem;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .stats-note {
+      margin: 0 0 0.75rem;
+      font-size: 0.9rem;
+      color: #555;
+      font-weight: 500;
+    }
+
+    .stats-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: auto;
+      height: auto;
+      min-width: 100%;
+    }
+
+    .stats-table th,
+    .stats-table td {
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.45rem;
+      text-align: center;
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+
+    .stats-table th {
+      background: var(--teal-light);
+      font-weight: 700;
+    }
+
+    .stats-table td.player-name {
+      text-align: left;
+      font-weight: 700;
+      background: var(--teal-pale);
+      position: sticky;
+      left: 0;
+    }
+
+    .stats-table th.player-name {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      z-index: 1;
+    }
+
+    .stats-table td.wins {
+      background: #e8f8d8;
+      font-weight: 700;
+    }
+
+    .stats-empty {
+      margin: 1rem 0;
+      text-align: center;
+      color: #666;
+      font-weight: 600;
+    }
+
+    .stats-modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: flex-end;
+      padding: 0.75rem 1rem 1rem;
+      border-top: 1px solid var(--line);
+      background: #fafafa;
+    }
+
+    .stats-modal-footer button.danger {
+      margin-right: auto;
+      background: #ffebee;
+      color: #c62828;
+    }
+
+    .clear-modal {
+      width: min(420px, 100%);
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+    }
+
+    .clear-modal-header {
+      padding: 0.9rem 1rem 0.35rem;
+    }
+
+    .clear-modal-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--ink);
+    }
+
+    .clear-modal-body {
+      padding: 0.35rem 1rem 0.85rem;
+      color: #555;
+      font-size: 0.95rem;
+      font-weight: 500;
+      line-height: 1.35;
+    }
+
+    .clear-modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      padding: 0 1rem 1rem;
+    }
+
+    .clear-modal-actions button {
+      width: 100%;
+      min-height: 48px;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .clear-modal-actions .btn-record {
+      background: var(--teal-deep);
+      color: #fff;
+    }
+
+    .clear-modal-actions .btn-clear {
+      background: var(--teal-pale);
+      color: var(--teal-deep);
+    }
+
+    .clear-modal-actions .btn-cancel {
+      background: #f3f3f3;
+      color: #444;
+    }
+
     .mode-banner {
       display: none;
       align-items: center;
@@ -392,10 +577,36 @@
 
     .score-cell {
       background: var(--gray-light);
+      position: relative;
     }
 
     .score-cell:nth-child(even) {
       background: var(--gray-mid);
+    }
+
+    .score-cell.round-winner {
+      background: #d8f5a6;
+      box-shadow: inset 0 0 0 2px #7cb342;
+    }
+
+    .score-cell.round-winner:nth-child(even) {
+      background: #ccef8f;
+    }
+
+    .round-win-badge {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #fff;
+      background: #558b2f;
+      border-radius: 4px;
+      padding: 0.08rem 0.28rem;
+      pointer-events: none;
+      z-index: 1;
+      line-height: 1.1;
     }
 
     .name-input,
@@ -540,7 +751,8 @@
 
       .menu,
       .mode-banner,
-      .remove-player {
+      .remove-player,
+      .modal-backdrop {
         display: none !important;
       }
 
@@ -567,6 +779,8 @@
   <div class="page">
     <div class="sheet" id="sheet"></div>
   </div>
+  <div class="modal-backdrop" id="stats-modal" aria-hidden="true"></div>
+  <div class="modal-backdrop" id="clear-modal" aria-hidden="true"></div>
 
   <script>
     const ROUNDS = [
@@ -587,12 +801,15 @@
     const MAX_PLAYERS = 8;
     const DEFAULT_NAMES = ["CarlMichael", "Carl Sr", "Rita", "Dusty"];
     const STORAGE_KEY = "crazy-rummy-score-sheet-v3";
+    const STATS_KEY = "crazy-rummy-career-stats-v1";
 
     const ui = {
       menuOpen: false,
       removeMode: false,
       dealerMode: false,
-      dealerPickOrder: []
+      dealerPickOrder: [],
+      statsOpen: false,
+      clearOpen: false
     };
 
     function emptyScores(count) {
@@ -713,11 +930,16 @@
         return;
       }
 
-      if (action === "clear") {
+      if (action === "stats") {
+        ui.statsOpen = true;
+        renderStatsModal();
         render(state);
-        if (!window.confirm("Clear all scores? Player names will stay.")) return;
-        state.scores = emptyScores(playerCount(state));
-        saveState(state);
+        return;
+      }
+
+      if (action === "clear") {
+        ui.clearOpen = true;
+        renderClearModal();
         render(state);
         return;
       }
@@ -744,6 +966,292 @@
       }
 
       render(state);
+    }
+
+    function defaultStats() {
+      return { players: {}, lastFingerprint: null };
+    }
+
+    function loadStats() {
+      try {
+        const raw = localStorage.getItem(STATS_KEY);
+        if (!raw) return defaultStats();
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object" || !parsed.players) return defaultStats();
+        return parsed;
+      } catch {
+        return defaultStats();
+      }
+    }
+
+    function saveStats(stats) {
+      try {
+        localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+      } catch {
+        // ignore storage failures
+      }
+    }
+
+    function placeLabel(place) {
+      if (place === 1) return "Wins";
+      if (place === 2) return "2nd";
+      if (place === 3) return "3rd";
+      return `${place}th`;
+    }
+
+    function canRecordGame(state) {
+      let namedWithScores = 0;
+      for (let p = 0; p < playerCount(state); p++) {
+        if (playerHasName(state, p) && playerHasData(state, p)) namedWithScores += 1;
+      }
+      return namedWithScores >= 2;
+    }
+
+    function gameFingerprint(state) {
+      return JSON.stringify({
+        names: state.names.map((n) => String(n || "").trim()),
+        scores: state.scores
+      });
+    }
+
+    function getStandings(state) {
+      const entries = [];
+      for (let p = 0; p < playerCount(state); p++) {
+        if (!playerHasName(state, p) || !playerHasData(state, p)) continue;
+        entries.push({
+          name: state.names[p].trim(),
+          total: playerTotal(state, p)
+        });
+      }
+      entries.sort((a, b) => a.total - b.total || a.name.localeCompare(b.name));
+
+      let place = 1;
+      for (let i = 0; i < entries.length; i++) {
+        if (i > 0 && entries[i].total > entries[i - 1].total) place = i + 1;
+        entries[i].place = place;
+      }
+      return entries;
+    }
+
+    function recordGameToStats(state) {
+      if (!canRecordGame(state)) return false;
+
+      const stats = loadStats();
+      const standings = getStandings(state);
+      standings.forEach((entry) => {
+        if (!stats.players[entry.name]) {
+          stats.players[entry.name] = { places: {} };
+        }
+        const key = String(entry.place);
+        stats.players[entry.name].places[key] =
+          (stats.players[entry.name].places[key] || 0) + 1;
+      });
+      stats.lastFingerprint = gameFingerprint(state);
+      saveStats(stats);
+      return true;
+    }
+
+    function maxPlaceTracked(stats) {
+      let maxPlace = 1;
+      Object.values(stats.players).forEach((player) => {
+        Object.keys(player.places || {}).forEach((key) => {
+          const place = Number(key);
+          if (Number.isFinite(place) && place > maxPlace) maxPlace = place;
+        });
+      });
+      return Math.min(Math.max(maxPlace, 3), MAX_PLAYERS);
+    }
+
+    function clearScoresOnly() {
+      state.scores = emptyScores(playerCount(state));
+      saveState(state);
+      closeClearModal();
+      render(state);
+    }
+
+    function closeClearModal() {
+      ui.clearOpen = false;
+      const modal = document.getElementById("clear-modal");
+      if (!modal) return;
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+      modal.replaceChildren();
+    }
+
+    function renderClearModal() {
+      const modal = document.getElementById("clear-modal");
+      if (!modal) return;
+
+      if (!ui.clearOpen) {
+        closeClearModal();
+        return;
+      }
+
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+      modal.replaceChildren();
+
+      const dialog = document.createElement("div");
+      dialog.className = "clear-modal";
+      dialog.setAttribute("role", "dialog");
+      dialog.setAttribute("aria-modal", "true");
+      dialog.setAttribute("aria-label", "Clear scores");
+
+      const header = document.createElement("div");
+      header.className = "clear-modal-header";
+      header.innerHTML = "<h2>Clear scores?</h2>";
+
+      const body = document.createElement("div");
+      body.className = "clear-modal-body";
+      body.textContent = "Player names will stay. Pick an option below.";
+
+      const actions = document.createElement("div");
+      actions.className = "clear-modal-actions";
+
+      const recordBtn = document.createElement("button");
+      recordBtn.type = "button";
+      recordBtn.className = "btn-record";
+      recordBtn.dataset.clearAction = "record";
+      recordBtn.textContent = "Clear / Record Stats";
+      if (!canRecordGame(state)) {
+        recordBtn.disabled = true;
+        recordBtn.title = "Need at least 2 players with scores";
+      }
+
+      const clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.className = "btn-clear";
+      clearBtn.dataset.clearAction = "clear";
+      clearBtn.textContent = "Clear / Do Not Record Stats";
+
+      const cancelBtn = document.createElement("button");
+      cancelBtn.type = "button";
+      cancelBtn.className = "btn-cancel";
+      cancelBtn.dataset.clearAction = "cancel";
+      cancelBtn.textContent = "Cancel";
+
+      actions.append(recordBtn, clearBtn, cancelBtn);
+      dialog.append(header, body, actions);
+      modal.appendChild(dialog);
+    }
+
+    function closeStatsModal() {
+      ui.statsOpen = false;
+      const modal = document.getElementById("stats-modal");
+      if (!modal) return;
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+      modal.replaceChildren();
+    }
+
+    function renderStatsModal() {
+      const modal = document.getElementById("stats-modal");
+      if (!modal) return;
+
+      if (!ui.statsOpen) {
+        closeStatsModal();
+        return;
+      }
+
+      const stats = loadStats();
+      const names = Object.keys(stats.players).sort((a, b) => {
+        const winsA = stats.players[a].places?.["1"] || 0;
+        const winsB = stats.players[b].places?.["1"] || 0;
+        if (winsB !== winsA) return winsB - winsA;
+        return a.localeCompare(b);
+      });
+      const places = Array.from({ length: maxPlaceTracked(stats) }, (_, i) => i + 1);
+
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+      modal.replaceChildren();
+
+      const dialog = document.createElement("div");
+      dialog.className = "stats-modal";
+      dialog.setAttribute("role", "dialog");
+      dialog.setAttribute("aria-modal", "true");
+      dialog.setAttribute("aria-label", "Career stats");
+
+      const header = document.createElement("div");
+      header.className = "stats-modal-header";
+      header.innerHTML = "<h2>Career Stats</h2>";
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "modal-close";
+      closeBtn.dataset.statsAction = "close";
+      closeBtn.setAttribute("aria-label", "Close stats");
+      closeBtn.textContent = "✕";
+      header.appendChild(closeBtn);
+
+      const body = document.createElement("div");
+      body.className = "stats-modal-body";
+
+      const note = document.createElement("p");
+      note.className = "stats-note";
+      note.textContent =
+        "Placements use final total score (lowest wins). Choose Clear / Record Stats when resetting a finished game.";
+      body.appendChild(note);
+
+      if (!names.length) {
+        const empty = document.createElement("p");
+        empty.className = "stats-empty";
+        empty.textContent = "No finished games yet.";
+        body.appendChild(empty);
+      } else {
+        const table = document.createElement("table");
+        table.className = "stats-table";
+
+        const thead = document.createElement("thead");
+        const headRow = document.createElement("tr");
+        const playerHead = document.createElement("th");
+        playerHead.className = "player-name";
+        playerHead.textContent = "Player";
+        headRow.appendChild(playerHead);
+        places.forEach((place) => {
+          const th = document.createElement("th");
+          th.textContent = placeLabel(place);
+          headRow.appendChild(th);
+        });
+        thead.appendChild(headRow);
+        table.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+        names.forEach((name) => {
+          const row = document.createElement("tr");
+          const nameCell = document.createElement("td");
+          nameCell.className = "player-name";
+          nameCell.textContent = name;
+          row.appendChild(nameCell);
+          places.forEach((place) => {
+            const td = document.createElement("td");
+            if (place === 1) td.className = "wins";
+            const value = stats.players[name].places?.[String(place)] || 0;
+            td.textContent = value ? String(value) : "—";
+            row.appendChild(td);
+          });
+          tbody.appendChild(row);
+        });
+        table.appendChild(tbody);
+        body.appendChild(table);
+      }
+
+      const footer = document.createElement("div");
+      footer.className = "stats-modal-footer";
+
+      const resetBtn = document.createElement("button");
+      resetBtn.type = "button";
+      resetBtn.className = "danger";
+      resetBtn.dataset.statsAction = "reset";
+      resetBtn.textContent = "Reset stats";
+
+      const doneBtn = document.createElement("button");
+      doneBtn.type = "button";
+      doneBtn.dataset.statsAction = "close";
+      doneBtn.textContent = "Close";
+
+      footer.append(resetBtn, doneBtn);
+      dialog.append(header, body, footer);
+      modal.appendChild(dialog);
     }
 
     function playerTotal(state, playerIndex) {
@@ -800,6 +1308,35 @@
       const n = playerCount(state);
       if (n === 0) return 0;
       return (currentDealerIndex(state) + 1) % n;
+    }
+
+    function updateRoundWinners(state) {
+      document.querySelectorAll(".score-cell.round-winner").forEach((cell) => {
+        cell.classList.remove("round-winner");
+      });
+      document.querySelectorAll(".round-win-badge").forEach((badge) => badge.remove());
+
+      for (let r = 0; r < ROUNDS.length; r++) {
+        for (let p = 0; p < playerCount(state); p++) {
+          if (!playerHasName(state, p)) continue;
+          const raw = state.scores[r][p];
+          if (raw === "" || raw == null) continue;
+          const value = Number(raw);
+          if (!Number.isFinite(value) || value !== 0) continue;
+
+          const input = document.querySelector(
+            `.score-input[data-round="${r}"][data-player="${p}"]`
+          );
+          const cell = input?.closest(".score-cell");
+          if (!cell) continue;
+
+          cell.classList.add("round-winner");
+          const badge = document.createElement("span");
+          badge.className = "round-win-badge";
+          badge.textContent = "Won";
+          cell.appendChild(badge);
+        }
+      }
     }
 
     function updateDealerBadges(state) {
@@ -864,6 +1401,7 @@
       }
 
       updateDealerBadges(state);
+      updateRoundWinners(state);
     }
 
     function stripEmptyPlayers(state, options = {}) {
@@ -1022,6 +1560,7 @@
 
       const items = [
         { action: "print", label: "Print" },
+        { action: "stats", label: "Stats" },
         { action: "clear", label: "Clear Scores" },
         { action: "add", label: "Add Player", disabled: count >= MAX_PLAYERS },
         { action: "remove-mode", label: "Remove player", active: ui.removeMode },
@@ -1274,6 +1813,54 @@
     document.addEventListener("click", (event) => {
       const target = event.target;
       if (!(target instanceof Element)) return;
+
+      const statsActionBtn = target.closest("[data-stats-action]");
+      if (statsActionBtn) {
+        const statsAction = statsActionBtn.getAttribute("data-stats-action");
+        if (statsAction === "close") {
+          closeStatsModal();
+          return;
+        }
+        if (statsAction === "reset") {
+          if (!window.confirm("Reset all career stats? This cannot be undone.")) return;
+          saveStats(defaultStats());
+          renderStatsModal();
+          return;
+        }
+      }
+
+      const clearActionBtn = target.closest("[data-clear-action]");
+      if (clearActionBtn) {
+        const clearAction = clearActionBtn.getAttribute("data-clear-action");
+        if (clearAction === "cancel") {
+          closeClearModal();
+          return;
+        }
+        if (clearAction === "clear") {
+          if (!window.confirm("Clear scores without recording stats?")) return;
+          clearScoresOnly();
+          return;
+        }
+        if (clearAction === "record") {
+          if (!canRecordGame(state)) {
+            window.alert("Need at least 2 players with scores to record stats.");
+            return;
+          }
+          recordGameToStats(state);
+          clearScoresOnly();
+          return;
+        }
+      }
+
+      if (ui.statsOpen && target.id === "stats-modal") {
+        closeStatsModal();
+        return;
+      }
+
+      if (ui.clearOpen && target.id === "clear-modal") {
+        closeClearModal();
+        return;
+      }
 
       const actionBtn = target.closest("#menu-dropdown-portal [data-action], .menu-dropdown [data-action]");
       if (actionBtn) {
