@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Crazy Rummy" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="color-scheme" content="light" />
+  <title>Crazy Rummy Score Sheet</title>
+  <style>
+    :root {
+      --ink: #1f1f1f;
+      --line: #c5c5c5;
+      --bg: #e8ecec;
+      --sheet: #ffffff;
+      --teal-light: #c5ebe6;
+      --teal-pale: #e4f6f3;
+      --teal-mid: #4ecdc4;
+      --teal-deep: #3dbdb4;
+      --gray-light: #f0f0f0;
+      --gray-mid: #e2e2e2;
+      --good: #9fe06a;
+      --close: #ffb84d;
+      --far: #ff8a80;
+      --focus: #fff3c4;
+      --safe-t: env(safe-area-inset-top, 0px);
+      --safe-r: env(safe-area-inset-right, 0px);
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --safe-l: env(safe-area-inset-left, 0px);
+      --app-height: 100vh;
+    }
+
+    @supports (height: 100dvh) {
+      :root {
+        --app-height: 100dvh;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      height: 100%;
+      height: -webkit-fill-available;
+    }
+
+    html, body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Trebuchet MS", "Segoe UI", "Helvetica Neue", sans-serif;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      padding:
+        max(8px, var(--safe-t))
+        max(10px, var(--safe-r))
+        max(10px, var(--safe-b))
+        max(10px, var(--safe-l));
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      height: var(--app-height);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+    }
+
+    .page {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      border: none;
+      background: #fff;
+      color: var(--teal-deep);
+      padding: 0.45rem 0.75rem;
+      border-radius: 6px;
+      min-height: 44px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    button:active {
+      transform: scale(0.98);
+      background: var(--teal-pale);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .sheet {
+      flex: 1;
+      min-height: 0;
+      background: var(--sheet);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: visible;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+      position: relative;
+    }
+
+    .table-wrap {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      height: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    th, td {
+      border: 1px solid var(--line);
+      vertical-align: middle;
+      padding: 0;
+    }
+
+    .title-row th {
+      height: 7.5%;
+      font-size: clamp(1.15rem, 2.6vw, 1.7rem);
+      font-weight: 700;
+      text-align: center;
+      background: var(--teal-deep);
+      color: #fff;
+      border-color: #36a8a0;
+      padding: 0 0.5rem;
+      overflow: visible;
+    }
+
+    .title-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 0.5rem;
+      width: 100%;
+      min-height: 100%;
+      position: relative;
+    }
+
+    .title-bar > .title-text {
+      grid-column: 2;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .menu {
+      grid-column: 3;
+      justify-self: end;
+      position: relative;
+      z-index: 20;
+    }
+
+    .menu-toggle {
+      min-width: 44px;
+      background: #fff;
+      color: var(--teal-deep);
+    }
+
+    .menu-dropdown {
+      display: none;
+      position: fixed;
+      min-width: 220px;
+      max-width: min(280px, calc(100vw - 24px));
+      max-height: min(70vh, 420px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      padding: 0.35rem;
+      z-index: 1000;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .menu.open .menu-dropdown,
+    #menu-dropdown-portal {
+      display: flex;
+    }
+
+    .menu-dropdown button {
+      width: 100%;
+      justify-content: flex-start;
+      text-align: left;
+      background: transparent;
+      color: var(--ink);
+      border-radius: 8px;
+      min-height: 44px;
+      padding: 0.55rem 0.75rem;
+      font-size: 16px;
+    }
+
+    .menu-dropdown button:active,
+    .menu-dropdown button.active {
+      background: var(--teal-pale);
+      color: var(--teal-deep);
+    }
+
+    .menu-dropdown button.active::after {
+      content: " ✓";
+    }
+
+    .mode-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.45rem 0.75rem;
+      background: #fff3c4;
+      border-bottom: 1px solid #e0c86a;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .mode-banner.visible {
+      display: flex;
+    }
+
+    .mode-banner button {
+      background: var(--teal-deep);
+      color: #fff;
+      min-height: 34px;
+      font-size: 0.8rem;
+    }
+
+    col.col-rounds {
+      width: 34ch;
+    }
+
+    col.col-player {
+      width: auto;
+    }
+
+    .players-label {
+      font-size: clamp(0.95rem, 1.9vw, 1.25rem);
+      font-weight: 700;
+      text-align: left;
+      padding: 0 0.85rem;
+      white-space: nowrap;
+      background: var(--teal-light);
+    }
+
+    .round-label {
+      background: var(--teal-light);
+      padding: 0 0.7rem 0 0.55rem;
+    }
+
+    .round-label-inner {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-height: 100%;
+    }
+
+    .hand-number {
+      flex: 0 0 auto;
+      width: clamp(1.85rem, 3.6vw, 2.35rem);
+      height: clamp(1.85rem, 3.6vw, 2.35rem);
+      border-radius: 50%;
+      border: 2.5px solid var(--teal-deep);
+      background: #fff;
+      color: var(--teal-deep);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1rem, 2.1vw, 1.35rem);
+      font-weight: 800;
+      line-height: 1;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .hand-requirement {
+      font-size: clamp(0.95rem, 1.85vw, 1.2rem);
+      font-weight: 500;
+      color: #3a3a3a;
+      letter-spacing: 0.01em;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .name-cell {
+      background: var(--teal-pale);
+      position: relative;
+    }
+
+    .name-cell.dealer-pickable {
+      cursor: pointer;
+      outline: 2px solid var(--teal-mid);
+      outline-offset: -2px;
+    }
+
+    .name-cell.dealer-picked {
+      background: var(--good);
+    }
+
+    .name-cell-inner {
+      display: flex;
+      align-items: stretch;
+      height: 100%;
+      min-height: 48px;
+      position: relative;
+    }
+
+    .dealer-badge,
+    .next-badge {
+      position: absolute;
+      top: 2px;
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: #fff;
+      border-radius: 4px;
+      padding: 0.08rem 0.32rem;
+      pointer-events: none;
+      z-index: 1;
+      letter-spacing: 0.01em;
+    }
+
+    .dealer-badge {
+      left: 4px;
+      background: var(--teal-deep);
+    }
+
+    .next-badge {
+      right: 4px;
+      background: #f57c00;
+    }
+
+    .order-badge {
+      position: absolute;
+      top: 2px;
+      right: 4px;
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 50%;
+      background: var(--teal-deep);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .remove-player {
+      flex: 0 0 28px;
+      min-height: 0;
+      padding: 0;
+      border-radius: 0;
+      background: transparent;
+      color: #c62828;
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+
+    .remove-player:active {
+      background: #ffebee;
+    }
+
+    .score-cell {
+      background: var(--gray-light);
+    }
+
+    .score-cell:nth-child(even) {
+      background: var(--gray-mid);
+    }
+
+    .name-input,
+    .score-input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      text-align: center;
+      font-family: inherit;
+      font-weight: 700;
+      color: var(--ink);
+      padding: 0.35rem 0.2rem;
+      touch-action: manipulation;
+      -webkit-appearance: none;
+      appearance: none;
+      border-radius: 0;
+    }
+
+    .name-input {
+      font-size: 16px;
+      min-height: 48px;
+    }
+
+    .score-input {
+      font-size: 18px;
+      min-height: 48px;
+      -moz-appearance: textfield;
+    }
+
+    .score-input::-webkit-outer-spin-button,
+    .score-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .name-input:focus,
+    .score-input:focus {
+      background: var(--focus);
+    }
+
+    .header-row th {
+      height: 8%;
+    }
+
+    .round-row td {
+      height: 8.5%;
+    }
+
+    .total-label,
+    .total-value,
+    .behind-label,
+    .behind-value {
+      height: 8%;
+      font-size: clamp(0.9rem, 1.8vw, 1.2rem);
+      font-weight: 700;
+    }
+
+    .total-label,
+    .behind-label {
+      text-align: left;
+      padding: 0 0.85rem;
+      white-space: nowrap;
+      background: var(--teal-mid);
+      color: #fff;
+      border-color: #3bb5ac;
+    }
+
+    .total-value {
+      text-align: center;
+      background: var(--teal-mid);
+      color: #fff;
+      border-color: #3bb5ac;
+    }
+
+    .behind-value {
+      text-align: center;
+      background: var(--gray-light);
+      transition: background-color 0.15s ease;
+    }
+
+    .behind-value.lead-good {
+      background: var(--good);
+    }
+
+    .behind-value.lead-close {
+      background: var(--close);
+    }
+
+    .behind-value.lead-far {
+      background: var(--far);
+    }
+
+    @media (orientation: landscape) {
+      body {
+        padding:
+          max(6px, var(--safe-t))
+          max(10px, var(--safe-r))
+          max(8px, var(--safe-b))
+          max(10px, var(--safe-l));
+      }
+
+      button {
+        min-height: 40px;
+        padding: 0.35rem 0.65rem;
+      }
+
+      .menu-dropdown button {
+        min-height: 44px;
+      }
+    }
+
+    @media (orientation: portrait) {
+      body {
+        overflow: auto;
+        height: auto;
+        min-height: var(--app-height);
+      }
+
+      .page {
+        min-height: calc(var(--app-height) - max(8px, var(--safe-t)) - max(10px, var(--safe-b)) - 16px);
+      }
+
+      .sheet {
+        flex: 1 1 auto;
+        min-height: min(960px, calc(var(--app-height) - 24px));
+      }
+
+      .table-wrap {
+        overflow: visible;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+        height: auto;
+        overflow: visible;
+      }
+
+      .menu,
+      .mode-banner,
+      .remove-player {
+        display: none !important;
+      }
+
+      .page,
+      .sheet {
+        max-width: none;
+        height: auto;
+        overflow: visible;
+        box-shadow: none;
+      }
+
+      table {
+        height: auto;
+      }
+
+      .name-input,
+      .score-input {
+        min-height: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="sheet" id="sheet"></div>
+  </div>
+
+  <script>
+    const ROUNDS = [
+      { hand: 6, requirement: "2 Books" },
+      { hand: 7, requirement: "1 Book 1 Run" },
+      { hand: 8, requirement: "2 Books" },
+      { hand: 9, requirement: "3 Books" },
+      { hand: 10, requirement: "1 Run 2 Books" },
+      { hand: 11, requirement: "1 Book 2 Runs" },
+      { hand: 12, requirement: "3 Runs" },
+      { hand: 13, requirement: "2 Books 7 Card Run" }
+    ];
+
+    function roundLabelText(round) {
+      return `${round.hand} ${round.requirement}`;
+    }
+
+    const MAX_PLAYERS = 8;
+    const DEFAULT_NAMES = ["CarlMichael", "Carl Sr", "Rita", "Dusty"];
+    const STORAGE_KEY = "crazy-rummy-score-sheet-v3";
+
+    const ui = {
+      menuOpen: false,
+      removeMode: false,
+      dealerMode: false,
+      dealerPickOrder: []
+    };
+
+    function emptyScores(count) {
+      return Array.from({ length: ROUNDS.length }, () => Array(count).fill(""));
+    }
+
+    function defaultState() {
+      return {
+        names: [...DEFAULT_NAMES],
+        scores: emptyScores(DEFAULT_NAMES.length),
+        dealerSet: false
+      };
+    }
+
+    function playerCount(state) {
+      return state.names.length;
+    }
+
+    function prunePlayers(raw) {
+      if (!raw || !Array.isArray(raw.names) || !Array.isArray(raw.scores)) {
+        return defaultState();
+      }
+
+      const keep = [];
+      for (let i = 0; i < raw.names.length; i++) {
+        const hasName = String(raw.names[i] || "").trim() !== "";
+        const hasData = raw.scores.some((round) => {
+          const value = round?.[i];
+          return value !== "" && value != null && Number.isFinite(Number(value));
+        });
+        if (hasName || hasData) keep.push(i);
+      }
+
+      if (!keep.length) return defaultState();
+
+      return {
+        names: keep.map((i) => raw.names[i] || ""),
+        scores: ROUNDS.map((_, roundIndex) =>
+          keep.map((i) => raw.scores[roundIndex]?.[i] ?? "")
+        ),
+        dealerSet: Boolean(raw.dealerSet)
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return prunePlayers(JSON.parse(raw));
+
+        const v2 = localStorage.getItem("crazy-rummy-score-sheet-v2");
+        if (v2) return prunePlayers(JSON.parse(v2));
+
+        const legacy = localStorage.getItem("crazy-rummy-score-sheets-v1");
+        if (legacy) {
+          const parsed = JSON.parse(legacy);
+          if (parsed?.sheets?.[0]) return prunePlayers(parsed.sheets[0]);
+        }
+
+        return defaultState();
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState(state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // Safari private mode / some file:// contexts may block storage
+      }
+    }
+
+    function syncAppHeight() {
+      const viewport = window.visualViewport;
+      const height = viewport ? viewport.height : window.innerHeight;
+      document.documentElement.style.setProperty("--app-height", `${Math.round(height)}px`);
+      positionMenuDropdown();
+    }
+
+    function closeMenuPortal() {
+      const portal = document.getElementById("menu-dropdown-portal");
+      if (portal) portal.remove();
+    }
+
+    function positionMenuDropdown() {
+      closeMenuPortal();
+      if (!ui.menuOpen) return;
+
+      const toggle = document.getElementById("menu-btn");
+      const source = document.querySelector(".menu.open .menu-dropdown");
+      if (!toggle || !source) return;
+
+      const dropdown = source.cloneNode(true);
+      dropdown.id = "menu-dropdown-portal";
+      dropdown.classList.add("open");
+      dropdown.style.display = "flex";
+      source.style.display = "none";
+      document.body.appendChild(dropdown);
+
+      const rect = toggle.getBoundingClientRect();
+      const menuWidth = Math.min(280, window.innerWidth - 24);
+      let left = rect.right - menuWidth;
+      left = Math.max(12, Math.min(left, window.innerWidth - menuWidth - 12));
+      const top = Math.min(rect.bottom + 6, window.innerHeight - 24);
+
+      dropdown.style.left = `${left}px`;
+      dropdown.style.top = `${top}px`;
+      dropdown.style.right = "auto";
+    }
+
+    function handleMenuAction(action) {
+      ui.menuOpen = false;
+      closeMenuPortal();
+
+      if (action === "print") {
+        render(state);
+        window.print();
+        return;
+      }
+
+      if (action === "clear") {
+        render(state);
+        if (!window.confirm("Clear all scores? Player names will stay.")) return;
+        state.scores = emptyScores(playerCount(state));
+        saveState(state);
+        render(state);
+        return;
+      }
+
+      if (action === "add") {
+        if (!addPlayer(state)) window.alert(`Maximum ${MAX_PLAYERS} players.`);
+        return;
+      }
+
+      if (action === "remove-mode") {
+        ui.removeMode = !ui.removeMode;
+        ui.dealerMode = false;
+        ui.dealerPickOrder = [];
+        render(state);
+        return;
+      }
+
+      if (action === "dealer-order") {
+        ui.dealerMode = !ui.dealerMode;
+        ui.removeMode = false;
+        ui.dealerPickOrder = [];
+        render(state);
+        return;
+      }
+
+      render(state);
+    }
+
+    function playerTotal(state, playerIndex) {
+      return state.scores.reduce((sum, round) => {
+        const value = Number(round[playerIndex]);
+        return sum + (Number.isFinite(value) ? value : 0);
+      }, 0);
+    }
+
+    function playerHasName(state, playerIndex) {
+      return (state.names[playerIndex] || "").trim() !== "";
+    }
+
+    function playerHasData(state, playerIndex) {
+      return state.scores.some((round) => {
+        const raw = round[playerIndex];
+        return raw !== "" && raw != null && Number.isFinite(Number(raw));
+      });
+    }
+
+    function scoredPlayers(state) {
+      const players = [];
+      for (let p = 0; p < playerCount(state); p++) {
+        if (playerHasName(state, p) && playerHasData(state, p)) players.push(p);
+      }
+      return players;
+    }
+
+    function isRoundComplete(state, roundIndex) {
+      const n = playerCount(state);
+      if (n === 0) return false;
+      for (let p = 0; p < n; p++) {
+        const raw = state.scores[roundIndex][p];
+        if (raw === "" || raw == null || !Number.isFinite(Number(raw))) return false;
+      }
+      return true;
+    }
+
+    function completedRoundCount(state) {
+      let completed = 0;
+      for (let r = 0; r < ROUNDS.length; r++) {
+        if (isRoundComplete(state, r)) completed += 1;
+      }
+      return completed;
+    }
+
+    function currentDealerIndex(state) {
+      const n = playerCount(state);
+      if (n === 0) return 0;
+      return completedRoundCount(state) % n;
+    }
+
+    function nextDealerIndex(state) {
+      const n = playerCount(state);
+      if (n === 0) return 0;
+      return (currentDealerIndex(state) + 1) % n;
+    }
+
+    function updateDealerBadges(state) {
+      document.querySelectorAll(".dealer-badge, .next-badge").forEach((el) => el.remove());
+      if (ui.dealerMode || playerCount(state) === 0) return;
+
+      const dealer = currentDealerIndex(state);
+      const next = nextDealerIndex(state);
+
+      const dealerInner = document.querySelector(
+        `.name-cell[data-player="${dealer}"] .name-cell-inner`
+      );
+      if (dealerInner) {
+        const badge = document.createElement("span");
+        badge.className = "dealer-badge";
+        badge.textContent = "Dealer";
+        dealerInner.appendChild(badge);
+      }
+
+      if (next !== dealer) {
+        const nextInner = document.querySelector(
+          `.name-cell[data-player="${next}"] .name-cell-inner`
+        );
+        if (nextInner) {
+          const badge = document.createElement("span");
+          badge.className = "next-badge";
+          badge.textContent = "Dealer Next";
+          nextInner.appendChild(badge);
+        }
+      }
+    }
+
+    function updateTotals(state) {
+      const count = playerCount(state);
+      const totals = Array.from({ length: count }, (_, p) => playerTotal(state, p));
+      const active = scoredPlayers(state);
+      const leaderScore = active.length
+        ? Math.min(...active.map((p) => totals[p]))
+        : null;
+
+      for (let p = 0; p < count; p++) {
+        const totalCell = document.querySelector(`.total-value[data-player="${p}"]`);
+        const behindCell = document.querySelector(`.behind-value[data-player="${p}"]`);
+        const show = playerHasName(state, p) && playerHasData(state, p);
+
+        if (totalCell) totalCell.textContent = show ? String(totals[p]) : "";
+
+        if (behindCell) {
+          behindCell.classList.remove("lead-good", "lead-close", "lead-far");
+          if (!show || leaderScore == null) {
+            behindCell.textContent = "";
+            continue;
+          }
+
+          const delta = leaderScore - totals[p];
+          behindCell.textContent = String(delta);
+
+          if (delta === 0) behindCell.classList.add("lead-good");
+          else if (delta > -50) behindCell.classList.add("lead-close");
+          else behindCell.classList.add("lead-far");
+        }
+      }
+
+      updateDealerBadges(state);
+    }
+
+    function stripEmptyPlayers(state, options = {}) {
+      const preserveIndex =
+        options.preserveIndex != null && Number.isInteger(options.preserveIndex)
+          ? options.preserveIndex
+          : null;
+
+      const keep = [];
+      for (let i = 0; i < state.names.length; i++) {
+        if (i === preserveIndex) {
+          keep.push(i);
+          continue;
+        }
+        if (playerHasName(state, i) || playerHasData(state, i)) keep.push(i);
+      }
+
+      if (keep.length === state.names.length) return false;
+
+      if (keep.length === 0) {
+        const defaults = defaultState();
+        state.names = defaults.names;
+        state.scores = defaults.scores;
+        state.dealerSet = defaults.dealerSet;
+      } else {
+        state.names = keep.map((i) => state.names[i]);
+        state.scores = state.scores.map((round) => keep.map((i) => round[i]));
+      }
+
+      saveState(state);
+      if (!options.skipRender) render(state);
+      return true;
+    }
+
+    function addPlayer(state) {
+      stripEmptyPlayers(state, { skipRender: true });
+      if (playerCount(state) >= MAX_PLAYERS) {
+        render(state);
+        return false;
+      }
+      state.names.push("");
+      state.scores.forEach((round) => round.push(""));
+      saveState(state);
+      render(state, { focusNewPlayer: true });
+      return true;
+    }
+
+    function removePlayer(state, index) {
+      if (playerCount(state) <= 1) {
+        window.alert("Keep at least one player.");
+        return;
+      }
+      const label = (state.names[index] || "").trim() || `Player ${index + 1}`;
+      if (!window.confirm(`Remove ${label}?`)) return;
+      state.names.splice(index, 1);
+      state.scores.forEach((round) => round.splice(index, 1));
+      saveState(state);
+      render(state);
+    }
+
+    function applyDealerOrder(state, order) {
+      state.names = order.map((i) => state.names[i]);
+      state.scores = state.scores.map((round) => order.map((i) => round[i]));
+      state.dealerSet = true;
+      saveState(state);
+    }
+
+    function pickDealerSeat(state, index) {
+      if (ui.dealerPickOrder.includes(index)) return;
+      ui.dealerPickOrder.push(index);
+
+      if (ui.dealerPickOrder.length === playerCount(state)) {
+        applyDealerOrder(state, ui.dealerPickOrder);
+        ui.dealerMode = false;
+        ui.dealerPickOrder = [];
+        render(state);
+        return;
+      }
+
+      render(state);
+    }
+
+    function render(state, options = {}) {
+      closeMenuPortal();
+      const count = playerCount(state);
+      const root = document.getElementById("sheet");
+      root.replaceChildren();
+
+      const banner = document.createElement("div");
+      banner.className = "mode-banner";
+      if (ui.removeMode || ui.dealerMode) banner.classList.add("visible");
+
+      if (ui.removeMode) {
+        banner.innerHTML = `<span>Remove mode: tap × to remove a player</span>`;
+        const done = document.createElement("button");
+        done.type = "button";
+        done.textContent = "Done";
+        done.addEventListener("click", () => {
+          ui.removeMode = false;
+          render(state);
+        });
+        banner.appendChild(done);
+      } else if (ui.dealerMode) {
+        const step = ui.dealerPickOrder.length + 1;
+        banner.innerHTML = `<span>Tap players in order, starting with the dealer (${step} of ${count})</span>`;
+        const cancel = document.createElement("button");
+        cancel.type = "button";
+        cancel.textContent = "Cancel";
+        cancel.addEventListener("click", () => {
+          ui.dealerMode = false;
+          ui.dealerPickOrder = [];
+          render(state);
+        });
+        banner.appendChild(cancel);
+      }
+
+      const table = document.createElement("table");
+
+      const colgroup = document.createElement("colgroup");
+      const roundsCol = document.createElement("col");
+      roundsCol.className = "col-rounds";
+      colgroup.appendChild(roundsCol);
+      for (let p = 0; p < count; p++) {
+        const playerCol = document.createElement("col");
+        playerCol.className = "col-player";
+        colgroup.appendChild(playerCol);
+      }
+      table.appendChild(colgroup);
+
+      const titleRow = document.createElement("tr");
+      titleRow.className = "title-row";
+      const title = document.createElement("th");
+      title.colSpan = count + 1;
+
+      const titleBar = document.createElement("div");
+      titleBar.className = "title-bar";
+
+      const titleText = document.createElement("span");
+      titleText.className = "title-text";
+      titleText.textContent = "Crazy Rummy Score Sheet";
+
+      const menu = document.createElement("div");
+      menu.className = "menu" + (ui.menuOpen ? " open" : "");
+
+      const menuToggle = document.createElement("button");
+      menuToggle.type = "button";
+      menuToggle.className = "menu-toggle";
+      menuToggle.id = "menu-btn";
+      menuToggle.setAttribute("aria-haspopup", "true");
+      menuToggle.setAttribute("aria-expanded", ui.menuOpen ? "true" : "false");
+      menuToggle.textContent = "Menu";
+
+      const dropdown = document.createElement("div");
+      dropdown.className = "menu-dropdown";
+      dropdown.setAttribute("role", "menu");
+
+      const items = [
+        { action: "print", label: "Print" },
+        { action: "clear", label: "Clear Scores" },
+        { action: "add", label: "Add Player", disabled: count >= MAX_PLAYERS },
+        { action: "remove-mode", label: "Remove player", active: ui.removeMode },
+        { action: "dealer-order", label: "Set dealer order", active: ui.dealerMode }
+      ];
+
+      items.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.action = item.action;
+        btn.textContent = item.label;
+        if (item.active) btn.classList.add("active");
+        if (item.disabled) btn.disabled = true;
+        dropdown.appendChild(btn);
+      });
+
+      menu.append(menuToggle, dropdown);
+      titleBar.append(titleText, menu);
+      title.appendChild(titleBar);
+      titleRow.appendChild(title);
+      table.appendChild(titleRow);
+
+      const headerRow = document.createElement("tr");
+      headerRow.className = "header-row";
+      const playersLabel = document.createElement("th");
+      playersLabel.className = "players-label";
+      playersLabel.textContent = "Players";
+      headerRow.appendChild(playersLabel);
+
+      for (let p = 0; p < count; p++) {
+        const th = document.createElement("th");
+        th.className = "name-cell";
+        th.dataset.player = String(p);
+
+        const pickIndex = ui.dealerPickOrder.indexOf(p);
+        if (ui.dealerMode) {
+          th.classList.add("dealer-pickable");
+          if (pickIndex >= 0) th.classList.add("dealer-picked");
+        }
+
+        const inner = document.createElement("div");
+        inner.className = "name-cell-inner";
+
+        if (pickIndex >= 0) {
+          const orderBadge = document.createElement("span");
+          orderBadge.className = "order-badge";
+          orderBadge.textContent = String(pickIndex + 1);
+          inner.appendChild(orderBadge);
+        }
+
+        const input = document.createElement("input");
+        input.className = "name-input";
+        input.type = "text";
+        input.enterKeyHint = "next";
+        input.maxLength = 18;
+        input.autocomplete = "off";
+        input.autocapitalize = "words";
+        input.setAttribute("autocorrect", "off");
+        input.setAttribute("spellcheck", "false");
+        input.spellcheck = false;
+        input.placeholder = "Name";
+        input.value = state.names[p] || "";
+        input.dataset.player = String(p);
+        input.setAttribute("aria-label", `Player ${p + 1} name`);
+        if (ui.dealerMode) input.readOnly = true;
+
+        inner.appendChild(input);
+
+        if (ui.removeMode) {
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "remove-player";
+          removeBtn.dataset.removePlayer = String(p);
+          removeBtn.setAttribute("aria-label", `Remove player ${p + 1}`);
+          removeBtn.textContent = "×";
+          inner.appendChild(removeBtn);
+        }
+
+        th.appendChild(inner);
+        headerRow.appendChild(th);
+      }
+      table.appendChild(headerRow);
+
+      ROUNDS.forEach((round, roundIndex) => {
+        const row = document.createElement("tr");
+        row.className = "round-row";
+        const label = document.createElement("td");
+        label.className = "round-label";
+
+        const inner = document.createElement("div");
+        inner.className = "round-label-inner";
+
+        const hand = document.createElement("span");
+        hand.className = "hand-number";
+        hand.textContent = String(round.hand);
+
+        const requirement = document.createElement("span");
+        requirement.className = "hand-requirement";
+        requirement.textContent = round.requirement;
+
+        inner.append(hand, requirement);
+        label.appendChild(inner);
+        row.appendChild(label);
+
+        for (let p = 0; p < count; p++) {
+          const td = document.createElement("td");
+          td.className = "score-cell";
+          const input = document.createElement("input");
+          input.className = "score-input";
+          input.type = "number";
+          input.inputMode = "numeric";
+          input.enterKeyHint = "done";
+          input.step = "1";
+          input.value = state.scores[roundIndex][p] ?? "";
+          input.dataset.round = String(roundIndex);
+          input.dataset.player = String(p);
+          input.setAttribute(
+            "aria-label",
+            `${roundLabelText(round)} score for player ${p + 1}`
+          );
+          td.appendChild(input);
+          row.appendChild(td);
+        }
+        table.appendChild(row);
+      });
+
+      const totalRow = document.createElement("tr");
+      const totalLabel = document.createElement("td");
+      totalLabel.className = "total-label";
+      totalLabel.textContent = "Total Score";
+      totalRow.appendChild(totalLabel);
+
+      for (let p = 0; p < count; p++) {
+        const td = document.createElement("td");
+        td.className = "total-value";
+        td.dataset.player = String(p);
+        td.textContent = "";
+        totalRow.appendChild(td);
+      }
+      table.appendChild(totalRow);
+
+      const behindRow = document.createElement("tr");
+      const behindLabel = document.createElement("td");
+      behindLabel.className = "behind-label";
+      behindLabel.textContent = "Behind Leader";
+      behindRow.appendChild(behindLabel);
+
+      for (let p = 0; p < count; p++) {
+        const td = document.createElement("td");
+        td.className = "behind-value";
+        td.dataset.player = String(p);
+        td.textContent = "";
+        behindRow.appendChild(td);
+      }
+      table.appendChild(behindRow);
+
+      root.append(banner);
+      const tableWrap = document.createElement("div");
+      tableWrap.className = "table-wrap";
+      tableWrap.appendChild(table);
+      root.appendChild(tableWrap);
+      updateTotals(state);
+      positionMenuDropdown();
+
+      if (options.focusNewPlayer) {
+        const inputs = root.querySelectorAll(".name-input");
+        const last = inputs[inputs.length - 1];
+        if (last) {
+          last.focus();
+          // iOS often needs a slight delay to show the keyboard reliably
+          window.setTimeout(() => last.focus(), 50);
+        }
+      }
+    }
+
+    const state = loadState();
+    syncAppHeight();
+    render(state);
+
+    window.addEventListener("resize", syncAppHeight);
+    window.addEventListener("orientationchange", () => {
+      window.setTimeout(syncAppHeight, 150);
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncAppHeight);
+      window.visualViewport.addEventListener("scroll", syncAppHeight);
+    }
+
+    document.getElementById("sheet").addEventListener("input", (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement)) return;
+
+      if (target.classList.contains("name-input")) {
+        state.names[Number(target.dataset.player)] = target.value;
+        saveState(state);
+        updateTotals(state);
+        return;
+      }
+
+      if (target.classList.contains("score-input")) {
+        state.scores[Number(target.dataset.round)][Number(target.dataset.player)] = target.value;
+        saveState(state);
+        updateTotals(state);
+      }
+    });
+
+    document.getElementById("sheet").addEventListener("focusout", (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement)) return;
+      if (!target.classList.contains("name-input")) return;
+
+      const index = Number(target.dataset.player);
+      state.names[index] = target.value;
+      saveState(state);
+
+      window.setTimeout(() => {
+        const active = document.activeElement;
+        const preserveIndex =
+          active instanceof HTMLInputElement && active.classList.contains("name-input")
+            ? Number(active.dataset.player)
+            : null;
+        stripEmptyPlayers(state, { preserveIndex });
+      }, 0);
+    });
+
+    document.getElementById("sheet").addEventListener("click", (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+
+      if (target.id === "menu-btn" || target.closest("#menu-btn")) {
+        ui.menuOpen = !ui.menuOpen;
+        render(state);
+        return;
+      }
+
+      if (target.dataset.removePlayer != null) {
+        removePlayer(state, Number(target.dataset.removePlayer));
+        return;
+      }
+
+      if (ui.dealerMode) {
+        const cell = target.closest(".name-cell[data-player]");
+        if (cell) {
+          pickDealerSeat(state, Number(cell.dataset.player));
+          return;
+        }
+      }
+    });
+
+    document.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+
+      const actionBtn = target.closest("#menu-dropdown-portal [data-action], .menu-dropdown [data-action]");
+      if (actionBtn) {
+        event.preventDefault();
+        handleMenuAction(actionBtn.getAttribute("data-action"));
+        return;
+      }
+
+      if (!ui.menuOpen) return;
+      if (target.closest("#menu-btn") || target.closest("#menu-dropdown-portal") || target.closest(".menu")) {
+        return;
+      }
+
+      ui.menuOpen = false;
+      closeMenuPortal();
+      const menu = document.querySelector(".menu");
+      if (menu) menu.classList.remove("open");
+      const btn = document.getElementById("menu-btn");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+    });
+  </script>
+</body>
+</html>
